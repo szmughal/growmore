@@ -298,16 +298,16 @@ export default function MarketOverviewCards() {
             {liveTrades.slice(0, 4).map((tr, i) => (
               <div
                 key={tr.id}
-                className={`flex items-center justify-between px-2 py-1 rounded-md border border-slate-100 bg-slate-50/50 ${
+                className={`flex items-center justify-between px-1.5 py-1 rounded-md border border-slate-100 bg-slate-50/50 ${
                   i === 0 && isMarketOpen ? (tr.side === 'BUY' ? 'tick-flash-up' : 'tick-flash-down') : ''
                 }`}
               >
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-[10px] text-slate-400 font-mono">{tr.time}</span>
-                  <span className="font-bold text-slate-900">{tr.symbol}</span>
+                <div className="flex items-center space-x-1.5 min-w-0">
+                  <span className="text-[10px] text-slate-400 font-mono shrink-0">{tr.time.slice(0, 5)}</span>
+                  <span className="font-bold text-slate-900 truncate">{tr.symbol}</span>
                 </div>
-                <div className="flex items-center space-x-2 shrink-0">
-                  <span className="text-slate-600 text-[11px] whitespace-nowrap">{tr.shares.toLocaleString()} sh</span>
+                <div className="flex items-center space-x-1.5 shrink-0 ml-1">
+                  <span className="text-slate-600 text-[10px] whitespace-nowrap">{tr.shares.toLocaleString()} sh</span>
                   <span
                     className={`font-bold px-1.5 py-0.5 rounded text-[10px] border whitespace-nowrap ${
                       tr.side === 'BUY'

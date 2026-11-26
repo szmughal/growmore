@@ -156,7 +156,7 @@ export default function Header({
             </div>
 
             {/* Market Status & Clock with Authentic PSX Exchange Timing */}
-            <div className="hidden xl:flex items-center space-x-2 pl-3 border-l border-slate-200 text-xs text-slate-600 shrink-0 whitespace-nowrap">
+            <div className="hidden 2xl:flex items-center space-x-2 pl-3 border-l border-slate-200 text-xs text-slate-600 shrink-0 whitespace-nowrap">
               <span className={`w-2 h-2 rounded-full ${isMarketOpen ? 'bg-emerald-600 live-beacon' : 'bg-slate-400'}`} />
               <span className="text-[#0F172A] font-semibold whitespace-nowrap">
                 {region === 'KSE100' ? 'PSX KSE 100' : region === 'KMI30' ? 'PSX KMI 30' : 'PSX KSE 30'}
@@ -173,10 +173,16 @@ export default function Header({
                 {isMarketOpen ? `${psxFeedTime} PKT` : `Close: ${psxFeedTime} PKT`}
               </span>
             </div>
+            <div className="hidden xl:flex 2xl:hidden items-center space-x-1.5 pl-2.5 border-l border-slate-200 text-xs text-slate-600 shrink-0 whitespace-nowrap">
+              <span className={`w-2 h-2 rounded-full ${isMarketOpen ? 'bg-emerald-600 live-beacon' : 'bg-slate-400'}`} />
+              <span className="mono-num text-slate-700 font-medium text-[11px] whitespace-nowrap">
+                {isMarketOpen ? `${psxFeedTime} PKT` : `Close: ${psxFeedTime} PKT`}
+              </span>
+            </div>
           </div>
 
           {/* Center: Quick Search Command Bar */}
-          <div className="flex-1 max-w-md mx-3 hidden md:block">
+          <div className="flex-1 min-w-0 max-w-sm mx-2 sm:mx-3 hidden md:block">
             <button
               type="button"
               onClick={() => setIsCommandOpen(true)}
