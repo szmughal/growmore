@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/ThemeContext';
+import Card3D from '@/components/Card3D';
 
 const timeRanges = ['1D', '1W', '1M', '3M', '1Y', '5Y'] as const;
 type TimeRangeKey = typeof timeRanges[number];
@@ -124,7 +125,7 @@ const rangeSeriesMap: Record<TimeRangeKey, {
 };
 
 export default function InteractiveMarketChart() {
-  const { region, indices, lastTickTime, isMarketOpen, psxFeedTime, psxFeedDateTime } = useApp();
+  const { region, indices, lastTickTime, isMarketOpen, psxFeedTime } = useApp();
   const [activeRange, setActiveRange] = useState<TimeRangeKey>('1D');
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
@@ -156,36 +157,43 @@ export default function InteractiveMarketChart() {
     return { x, y, pt };
   });
 
-  const pathD = coords.reduce((acc, c, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`, '');
+  const pathD = coords.reduce((acc, c, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`, '');
   const activePoint = hoverIndex !== null && coords[hoverIndex] ? coords[hoverIndex] : coords[coords.length - 1];
   const pctReturn = (((activePoint.pt.price - basePrice) / basePrice) * 100).toFixed(2);
   const isPosReturn = Number(pctReturn) >= 0;
   const lastCoord = coords[coords.length - 1];
 
   return (
-    <div className="terminal-card p-4">
+    <Card3D glowColor="cyan" className="terminal-card p-4 relative overflow-hidden">
       {/* Top Bar: Title & Metrics */}
-      <div className="flex flex-wrap items-center justify-between pb-3 mb-3 border-b border-slate-100 gap-2">
+      <div className="flex flex-wrap items-center justify-between pb-3 mb-3 border-b border-slate-100 gap-2 relative z-10 translate-z-20">
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2">
-            <span className={`w-2 h-2 rounded-full ${isMarketOpen ? 'bg-emerald-600 live-beacon' : 'bg-slate-400'}`} />
-            <span className="text-sm font-semibold text-slate-900">
-              {region === 'KSE100' ? 'KSE 100' : region === 'KMI30' ? 'KMI 30' : 'KSE 30'} Index Trajectory ({activeRange})
+            <span className={`w-2.5 h-2.5 rounded-full ${isMarketOpen ? 'bg-emerald-500 live-beacon animate-pulse' : 'bg-slate-400'}`} />
+            <span className="text-sm font-bold text-slate-900 tracking-tight">
+              {region === 'KSE100' ? 'KSE 100' : region === 'KMI30' ? 'KMI 30' : 'KSE 30'} Index Trajectory
+            </span>
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200">
+              {activeRange}
             </span>
           </div>
           <div className="flex items-center space-x-2 text-xs mono-num">
-            <span className="text-slate-500">
+            <span className="text-slate-500 font-medium">
               {isMarketOpen ? `At ${activePoint.pt.time}:` : `At Close (${psxFeedTime} PKT):`}
             </span>
-            <span className="text-slate-900 font-bold">{activePoint.pt.price.toLocaleString()}</span>
-            <span className={isPosReturn ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold"}>
+            <span className="text-slate-900 font-black text-sm">{activePoint.pt.price.toLocaleString()}</span>
+            <span className={`px-1.5 py-0.5 rounded font-bold text-[11px] border ${
+              isPosReturn 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                : 'bg-rose-50 text-rose-700 border-rose-200'
+            }`}>
               {isPosReturn ? '+' : ''}{pctReturn}%
             </span>
           </div>
         </div>
 
-        {/* Range Buttons */}
-        <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded border border-slate-200">
+        {/* Range Buttons with 3D Pill Design */}
+        <div className="flex items-center space-x-1 bg-slate-100/90 p-1 rounded-lg border border-slate-200/80 shadow-inner">
           {timeRanges.map((range) => (
             <button
               key={range}
@@ -193,10 +201,10 @@ export default function InteractiveMarketChart() {
                 setActiveRange(range);
                 setHoverIndex(null);
               }}
-              className={`px-2 py-0.5 text-xs font-medium rounded transition-colors mono-num ${
+              className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all duration-200 mono-num ${
                 activeRange === range
-                  ? 'bg-white text-slate-900 shadow-sm font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/60 scale-[1.02]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
               }`}
             >
               {range}
@@ -205,54 +213,78 @@ export default function InteractiveMarketChart() {
         </div>
       </div>
 
-      {/* SVG Chart Surface */}
-      <div className="relative w-full h-48 select-none">
+      {/* SVG Chart Surface with Dual Gradients & Floating Holographic Tooltip */}
+      <div className="relative w-full h-48 select-none z-10 translate-z-10">
         <svg 
           className="w-full h-full overflow-visible" 
           viewBox={`0 0 ${width} ${height + 40}`} 
           preserveAspectRatio="none"
         >
-          {/* Subtle Grid Lines */}
-          <line x1="0" y1="45" x2={width} y2="45" stroke="#e2e8f0" strokeDasharray="3 3" />
-          <line x1="0" y1="90" x2={width} y2="90" stroke="#e2e8f0" strokeDasharray="3 3" />
-          <line x1="0" y1="135" x2={width} y2="135" stroke="#e2e8f0" strokeDasharray="3 3" />
+          <defs>
+            <linearGradient id="mainAreaGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#10B981" stopOpacity="0.30" />
+              <stop offset="60%" stopColor="#06B6D4" stopOpacity="0.10" />
+              <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.0" />
+            </linearGradient>
+            <linearGradient id="mainAreaRed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#F43F5E" stopOpacity="0.30" />
+              <stop offset="60%" stopColor="#F59E0B" stopOpacity="0.10" />
+              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.0" />
+            </linearGradient>
+            <filter id="chartGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor={isPosReturn ? '#10B981' : '#F43F5E'} floodOpacity="0.3" />
+            </filter>
+          </defs>
 
-          {/* Volume Bars */}
-          {coords.map((c, i) => (
-            <rect
-              key={`vol-${i}`}
-              x={c.x - 8}
-              y={height + 10 + (30 - (c.pt.vol / 65) * 30)}
-              width="16"
-              height={(c.pt.vol / 65) * 30}
-              fill={i === coords.length - 1 ? '#10b981' : '#cbd5e1'}
-            />
-          ))}
+          {/* Grid Lines */}
+          <line x1="0" y1="45" x2={width} y2="45" stroke="#e2e8f0" strokeDasharray="3 3" opacity="0.8" />
+          <line x1="0" y1="90" x2={width} y2="90" stroke="#e2e8f0" strokeDasharray="3 3" opacity="0.8" />
+          <line x1="0" y1="135" x2={width} y2="135" stroke="#e2e8f0" strokeDasharray="3 3" opacity="0.8" />
 
-          {/* Area Fill */}
+          {/* Graphic Volume Histogram Bars */}
+          {coords.map((c, i) => {
+            const isLatest = i === coords.length - 1;
+            const barH = (c.pt.vol / 65) * 28;
+            return (
+              <rect
+                key={`vol-${i}`}
+                x={c.x - 7}
+                y={height + 12 + (28 - barH)}
+                width="14"
+                height={barH}
+                rx="2"
+                fill={isLatest ? '#10B981' : i % 2 === 0 ? '#38BDF8' : '#94A3B8'}
+                opacity={isLatest ? 0.9 : 0.6}
+              />
+            );
+          })}
+
+          {/* Smooth Gradient Area Fill */}
           <path
             d={`${pathD} L ${width} ${height} L 0 ${height} Z`}
-            fill="rgba(5, 150, 105, 0.06)"
+            fill={isPosReturn ? "url(#mainAreaGreen)" : "url(#mainAreaRed)"}
           />
 
-          {/* Precision Price Line */}
+          {/* Precision Trajectory Line */}
           <path
             d={pathD}
             fill="none"
-            stroke="#059669"
-            strokeWidth="2.2"
+            stroke={isPosReturn ? "#059669" : "#E11D48"}
+            strokeWidth="2.5"
             strokeLinejoin="round"
+            strokeLinecap="round"
+            filter="url(#chartGlow)"
           />
 
-          {/* Live Rightmost Tip Beacon */}
+          {/* Live Tip Halo Beacon */}
           {lastCoord && (
             <g>
-              <circle cx={lastCoord.x} cy={lastCoord.y} r="6" fill="rgba(5, 150, 105, 0.2)" />
-              <circle cx={lastCoord.x} cy={lastCoord.y} r="3.5" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+              <circle cx={lastCoord.x} cy={lastCoord.y} r="8" fill={isPosReturn ? "rgba(16, 185, 129, 0.25)" : "rgba(244, 63, 94, 0.25)"} />
+              <circle cx={lastCoord.x} cy={lastCoord.y} r="4" fill={isPosReturn ? "#059669" : "#E11D48"} stroke="#ffffff" strokeWidth="2" />
             </g>
           )}
 
-          {/* Interactive Cursor */}
+          {/* Interactive Hover Guides & Cursor */}
           {coords.map((c, i) => (
             <g
               key={i}
@@ -268,25 +300,50 @@ export default function InteractiveMarketChart() {
                     y1="0"
                     x2={c.x}
                     y2={height}
-                    stroke="#94a3b8"
-                    strokeWidth="1"
+                    stroke="#64748B"
+                    strokeWidth="1.2"
                     strokeDasharray="2 2"
                   />
-                  <circle cx={c.x} cy={c.y} r="4" fill="#059669" stroke="#ffffff" strokeWidth="2" />
+                  <circle cx={c.x} cy={c.y} r="6" fill={isPosReturn ? "rgba(16, 185, 129, 0.3)" : "rgba(244, 63, 94, 0.3)"} />
+                  <circle cx={c.x} cy={c.y} r="3.5" fill={isPosReturn ? "#059669" : "#E11D48"} stroke="#ffffff" strokeWidth="2" />
                 </>
               )}
             </g>
           ))}
         </svg>
+
+        {/* Floating 3D Holographic Tooltip on Hover */}
+        {hoverIndex !== null && coords[hoverIndex] && (
+          <div 
+            className="absolute pointer-events-none z-30 transition-all duration-150 transform -translate-x-1/2 -translate-y-full"
+            style={{ 
+              left: `${(coords[hoverIndex].x / width) * 100}%`, 
+              top: `${Math.max(10, coords[hoverIndex].y - 12)}px` 
+            }}
+          >
+            <div className="bg-slate-900/90 backdrop-blur-md text-white px-2.5 py-1.5 rounded-lg shadow-xl border border-white/20 text-center min-w-[110px]">
+              <div className="text-[10px] text-slate-300 font-mono">{coords[hoverIndex].pt.time}</div>
+              <div className="text-xs font-black mono-num text-emerald-400">
+                {coords[hoverIndex].pt.price.toLocaleString()}
+              </div>
+              <div className="text-[10px] text-cyan-300 font-mono">
+                Vol: {coords[hoverIndex].pt.vol}M
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Axis Footer */}
-      <div className="flex justify-between items-center text-[10px] text-slate-500 pt-2 border-t border-slate-100 mono-num">
+      <div className="flex justify-between items-center text-[10px] text-slate-500 pt-2.5 border-t border-slate-100 mono-num font-medium relative z-10 translate-z-10">
         <span>{series.axisLabels[0]}</span>
         <span>{series.axisLabels[1]}</span>
         <span>{series.axisLabels[2]}</span>
-        <span className="text-emerald-700 font-semibold">Live ({lastTickTime})</span>
+        <span className="text-emerald-700 font-bold flex items-center">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
+          Live Stream ({lastTickTime})
+        </span>
       </div>
-    </div>
+    </Card3D>
   );
 }
