@@ -114,13 +114,13 @@ export default function Header({
             <div
               role="tablist"
               aria-label="PSX Market Indices"
-              className="flex items-center space-x-0.5 sm:space-x-1 p-0.5 sm:p-1 bg-slate-100 border border-slate-200 rounded-md"
+              className="flex items-center space-x-0.5 sm:space-x-1 p-0.5 sm:p-1 bg-slate-100 border border-slate-200 rounded-md shrink-0 whitespace-nowrap"
             >
               <button
                 role="tab"
                 aria-selected={region === 'KSE100'}
                 onClick={() => handleMarketSelect('KSE100')}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded transition-all ${
+                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded whitespace-nowrap transition-all ${
                   region === 'KSE100' 
                     ? 'bg-[#0F172A] text-white shadow-xs' 
                     : 'text-slate-600 hover:text-[#0F172A]'
@@ -132,7 +132,7 @@ export default function Header({
                 role="tab"
                 aria-selected={region === 'KMI30'}
                 onClick={() => handleMarketSelect('KMI30')}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded transition-all ${
+                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded whitespace-nowrap transition-all ${
                   region === 'KMI30' 
                     ? 'bg-[#0F172A] text-white shadow-xs' 
                     : 'text-slate-600 hover:text-[#0F172A]'
@@ -145,7 +145,7 @@ export default function Header({
                 role="tab"
                 aria-selected={region === 'KSE30'}
                 onClick={() => handleMarketSelect('KSE30')}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded transition-all ${
+                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded whitespace-nowrap transition-all ${
                   region === 'KSE30' 
                     ? 'bg-[#0F172A] text-white shadow-xs' 
                     : 'text-slate-600 hover:text-[#0F172A]'
@@ -156,18 +156,18 @@ export default function Header({
             </div>
 
             {/* Market Status & Clock with Authentic PSX Exchange Timing */}
-            <div className="hidden xl:flex items-center space-x-2 pl-3 border-l border-slate-200 text-xs text-slate-600">
+            <div className="hidden xl:flex items-center space-x-2 pl-3 border-l border-slate-200 text-xs text-slate-600 shrink-0 whitespace-nowrap">
               <span className={`w-2 h-2 rounded-full ${isMarketOpen ? 'bg-emerald-600 live-beacon' : 'bg-slate-400'}`} />
-              <span className="text-[#0F172A] font-semibold">
+              <span className="text-[#0F172A] font-semibold whitespace-nowrap">
                 {region === 'KSE100' ? 'PSX KSE 100' : region === 'KMI30' ? 'PSX KMI 30' : 'PSX KSE 30'}
               </span>
               <span className="text-slate-300">•</span>
-              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${isMarketOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${isMarketOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
                 {isMarketOpen ? 'Live' : 'Market Closed'}
               </span>
               <span className="text-slate-300">•</span>
               <span 
-                className="mono-num text-slate-700 font-medium" 
+                className="mono-num text-slate-700 font-medium whitespace-nowrap" 
                 title={`Official Pakistan Stock Exchange Data Timestamp: ${psxFeedDateTime}`}
               >
                 {isMarketOpen ? `${psxFeedTime} PKT` : `Close: ${psxFeedTime} PKT`}

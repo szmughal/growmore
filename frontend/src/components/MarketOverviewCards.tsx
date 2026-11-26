@@ -28,6 +28,9 @@ export default function MarketOverviewCards() {
   const pts = data.intradayPoints;
   const minP = Math.min(...pts.map((p) => p.price)) - 20;
   const maxP = Math.max(...pts.map((p) => p.price)) + 20;
+  const lastPt = pts[pts.length - 1];
+  const lastY = 26 - ((lastPt.price - minP) / Math.max(1, maxP - minP)) * 22;
+
   const sparkD = pts
     .map((pt, i) => {
       const x = (i / (pts.length - 1)) * 100;
@@ -71,14 +74,14 @@ export default function MarketOverviewCards() {
             <span className="font-semibold text-slate-800 tracking-tight">{data.title}</span>
             <span 
               title={`Official PSX Timestamp: ${psxFeedDateTime}`}
-              className={`inline-flex items-center space-x-1.5 text-[10px] mono-num font-semibold px-2 py-0.5 rounded-full border shadow-xs ${
+              className={`inline-flex items-center space-x-1.5 text-[10px] mono-num font-semibold px-2 py-0.5 rounded-full border shadow-xs whitespace-nowrap shrink-0 ${
                 isMarketOpen 
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                   : 'bg-slate-100 text-slate-600 border-slate-200'
               }`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${isMarketOpen ? 'bg-emerald-500 live-beacon animate-pulse' : 'bg-slate-400'}`} />
-              <span>{isMarketOpen ? `LIVE • ${psxFeedTime} PKT` : `Close • ${psxFeedTime} PKT`}</span>
+              <span className="whitespace-nowrap">{isMarketOpen ? `LIVE • ${psxFeedTime} PKT` : `Close • ${psxFeedTime} PKT`}</span>
             </span>
           </div>
 
@@ -87,7 +90,7 @@ export default function MarketOverviewCards() {
               {data.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span
-              className={`text-xs font-bold px-1.5 py-0.5 rounded flex items-center mono-num ${
+              className={`text-xs font-bold px-1.5 py-0.5 rounded flex items-center mono-num whitespace-nowrap ${
                 isPositive 
                   ? 'text-emerald-700 bg-emerald-50 border border-emerald-200/60' 
                   : 'text-rose-700 bg-rose-50 border border-rose-200/60'
@@ -109,7 +112,7 @@ export default function MarketOverviewCards() {
           </div>
         </div>
 
-        {/* Multi-gradient Graphic Sparkline with glowing apex dot */}
+        {/* Multi-gradient Graphic Sparkline with perfectly circular apex beacon */}
         <div className="my-3 h-10 w-full relative z-10 translate-z-10">
           <svg className="w-full h-full overflow-visible" viewBox="0 0 100 28" preserveAspectRatio="none">
             <defs>
@@ -121,10 +124,6 @@ export default function MarketOverviewCards() {
                 <stop offset="0%" stopColor="#F43F5E" stopOpacity="0.35" />
                 <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.0" />
               </linearGradient>
-              <filter id="glowApex" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="1.5" result="blur" />
-                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-              </filter>
             </defs>
 
             <path
@@ -139,10 +138,16 @@ export default function MarketOverviewCards() {
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {/* Glowing apex point with dual halo */}
-            <circle cx="100" cy="6" r="4" fill={isPositive ? "rgba(16, 185, 129, 0.4)" : "rgba(244, 63, 94, 0.4)"} />
-            <circle cx="100" cy="6" r="2.2" fill={isPositive ? "#059669" : "#E11D48"} stroke="#ffffff" strokeWidth="1" filter="url(#glowApex)" />
           </svg>
+
+          {/* Distortion-free round apex beacon positioned at exact endpoint */}
+          <div 
+            className="absolute right-0 pointer-events-none transform translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+            style={{ top: `${(lastY / 28) * 100}%` }}
+          >
+            <span className={`w-3.5 h-3.5 rounded-full animate-ping absolute ${isPositive ? 'bg-emerald-400 opacity-60' : 'bg-rose-400 opacity-60'}`} />
+            <span className={`w-2.5 h-2.5 rounded-full border-2 border-white shadow-xs ${isPositive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+          </div>
         </div>
 
         <div className="pt-2 border-t border-slate-100/90 flex items-center justify-between text-xs text-slate-600 mono-num relative z-10 translate-z-10">
@@ -301,10 +306,10 @@ export default function MarketOverviewCards() {
                   <span className="text-[10px] text-slate-400 font-mono">{tr.time}</span>
                   <span className="font-bold text-slate-900">{tr.symbol}</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <span className="text-slate-600 text-[11px]">{tr.shares.toLocaleString()} sh</span>
+                <div className="flex items-center space-x-2 shrink-0">
+                  <span className="text-slate-600 text-[11px] whitespace-nowrap">{tr.shares.toLocaleString()} sh</span>
                   <span
-                    className={`font-bold px-1.5 py-0.5 rounded text-[10px] border ${
+                    className={`font-bold px-1.5 py-0.5 rounded text-[10px] border whitespace-nowrap ${
                       tr.side === 'BUY'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-rose-50 text-rose-700 border-rose-200'
