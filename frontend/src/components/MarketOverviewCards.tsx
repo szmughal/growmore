@@ -85,12 +85,12 @@ export default function MarketOverviewCards() {
             </span>
           </div>
 
-          <div className="flex items-baseline space-x-2 mt-1.5">
-            <span className="text-2xl font-black text-slate-900 tracking-tight mono-num">
+          <div className="flex flex-wrap items-baseline gap-1.5 mt-1.5">
+            <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mono-num">
               {data.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span
-              className={`text-xs font-bold px-1.5 py-0.5 rounded flex items-center mono-num whitespace-nowrap ${
+              className={`text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded flex items-center mono-num whitespace-nowrap shrink-0 ${
                 isPositive 
                   ? 'text-emerald-700 bg-emerald-50 border border-emerald-200/60' 
                   : 'text-rose-700 bg-rose-50 border border-rose-200/60'
